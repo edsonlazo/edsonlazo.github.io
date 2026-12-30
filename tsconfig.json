@@ -1,7 +1,7 @@
 {
   "extends": "astro/tsconfigs/strict",
+  "exclude": ["dist"],
   "compilerOptions": {
-    "moduleResolution": "node",
     "baseUrl": "src",
     "jsx": "react-jsx",
     "paths": {

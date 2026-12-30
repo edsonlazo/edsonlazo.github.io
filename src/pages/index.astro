@@ -15,7 +15,16 @@ const canonical = new URL(target, Astro.site).href;
   <head>
     <meta charset="UTF-8" />
     <title>{SITE.title}</title>
-    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <noscript
+      ><meta http-equiv="refresh" content={`0;url=${target}`} /></noscript
+    >
+    <script is:inline define:vars={{ target }}>
+      let destination = target;
+      try {
+        if (localStorage.getItem("language") === "en") destination = "/en/";
+      } catch {}
+      location.replace(destination + location.search + location.hash);
+    </script>
     <meta name="robots" content="noindex" />
     <link rel="canonical" href={canonical} />
   </head>

@@ -1,16 +1,16 @@
 ---
 import Layout from "@layouts/Layout.astro";
-import Footer from "@components/Footer.astro";
 import Tag from "@components/Tag.astro";
-import Datetime from "@components/Datetime";
 import type { CollectionEntry } from "astro:content";
 import { slugifyStr } from "@utils/slugify";
-import ShareLinks from "@components/ShareLinks.astro";
 import { SITE } from "@config";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { getPostLang, useTranslations } from "@i18n/utils";
-import type { Lang } from "@i18n/ui";
+import { LANG_TAGS, type Lang } from "@i18n/ui";
 
+import { getCollection } from "astro:content";
+import getSortedPosts from "@utils/getSortedPosts";
+import { filterPostsByLang, getPostUrl } from "@i18n/utils";
 export interface Props {
   post: CollectionEntry<"blog">;
   // URLs of this post in each language it is written in
@@ -37,12 +37,19 @@ const {
   tags,
 } = post.data;
 
+const posts = getSortedPosts(
+  filterPostsByLang(await getCollection("blog"), lang)
+);
+const next =
+  posts[posts.findIndex(item => item.id === post.id) + 1] ?? posts[0];
+const minutes = Math.ceil(post.body.trim().split(/\s+/).length / 220);
+const es = lang === "es";
 const { Content } = await post.render();
 
 const ogImageUrl = typeof ogImage === "string" ? ogImage : ogImage?.src;
 const ogUrl = new URL(
   ogImageUrl ?? `/posts/${slugifyStr(title)}.png`,
-  Astro.url.origin
+  Astro.site
 ).href;
 
 const layoutProps = {
@@ -58,103 +65,114 @@ const layoutProps = {
 ---
 
 <Layout {...layoutProps}>
-  <nav class="home-link">
-    <a href={getRelativeLocaleUrl(lang)}>&larr; {SITE.title}</a>
-  </nav>
-  <main id="main-content">
-    <h1 transition:name={slugifyStr(title)} class="post-title">{title}</h1>
-    <Datetime
-      pubDatetime={pubDatetime}
-      modDatetime={modDatetime}
-      size="lg"
-      lang={lang}
-      className="my-2"
-    />
-    <article id="article" role="article" class="prose mx-auto mt-8 max-w-3xl">
-      <Content />
-    </article>
-
-    <ul class="my-8">
-      {tags.map(tag => <Tag tag={slugifyStr(tag)} />)}
-    </ul>
-
-    <div
-      class="flex flex-col-reverse items-center justify-between gap-6 sm:flex-row-reverse sm:items-end sm:gap-4"
+  <main id="main-content" class="reader">
+    <a class="back" href={getRelativeLocaleUrl(lang)}
+      >← {es ? "Artículos" : "Articles"}</a
     >
-      <button
-        id="back-to-top"
-        class="focus-outline whitespace-nowrap py-1 hover:opacity-75"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" class="rotate-90">
-          <path
-            d="M13.293 6.293 7.586 12l5.707 5.707 1.414-1.414L10.414 12l4.293-4.293z"
-          ></path>
-        </svg>
-        <span>{t("post.backToTop")}</span>
-      </button>
-
-      <ShareLinks />
+    <h1>{title}</h1>
+    <div class="meta">
+      <a href={"/" + lang + "/about/"}>{author}</a> · <time
+        datetime={pubDatetime.toISOString()}
+        >{
+          pubDatetime.toLocaleDateString(LANG_TAGS[lang], {
+            dateStyle: "long",
+            timeZone: "UTC",
+          })
+        }</time
+      > · {minutes}
+      {es ? "min de lectura" : "min read"}
     </div>
+    <article id="article" class="prose"><Content /></article>
+    <ul class="my-8">{tags.map(tag => <Tag tag={slugifyStr(tag)} />)}</ul>
+    {
+      next && next.id !== post.id && (
+        <div class="next">
+          {es ? "Seguir leyendo" : "Read next"}
+          <a href={getPostUrl(next)}>{next.data.title} →</a>
+        </div>
+      )
+    }
   </main>
-  <Footer />
 </Layout>
-
 <style>
-  main {
-    @apply mx-auto w-full max-w-3xl px-4 pb-12;
+  .reader {
+    width: min(670px, 86%);
+    margin: clamp(32px, 6vh, 74px) auto 90px;
+    overflow-wrap: anywhere;
   }
-  .home-link {
-    @apply mx-auto mt-10 w-full max-w-3xl px-4 text-sm opacity-70 hover:opacity-100;
+  .reader a:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
   }
-  .post-title {
-    @apply mt-8 text-2xl font-semibold text-skin-accent;
+  .back,
+  .meta,
+  .next {
+    font-size: 15px;
   }
-</style>
-
-<script is:inline define:vars={{ copyLabels }}>
-  /** Create a progress indicator
-   *  at the top */
-  function createProgressBar() {
-    // Create the main container div
-    const progressContainer = document.createElement("div");
-    progressContainer.className =
-      "progress-container fixed top-0 z-10 h-1 w-full bg-skin-fill";
-
-    // Create the progress bar div
-    const progressBar = document.createElement("div");
-    progressBar.className = "progress-bar h-1 w-0 bg-skin-accent";
-    progressBar.id = "myBar";
-
-    // Append the progress bar to the progress container
-    progressContainer.appendChild(progressBar);
-
-    // Append the progress container to the document body or any other desired parent element
-    document.body.appendChild(progressContainer);
+  .reader h1 {
+    font:
+      normal clamp(36px, 5vw, 54px) / 1.09 Georgia,
+      serif;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    margin: 26px 0 18px;
   }
-  createProgressBar();
-
-  /** Update the progress bar
-   *  when user scrolls */
-  function updateScrollProgress() {
-    const winScroll =
-      document.body.scrollTop || document.documentElement.scrollTop;
-    const height =
-      document.documentElement.scrollHeight -
-      document.documentElement.clientHeight;
-    const scrolled = (winScroll / height) * 100;
-    if (document) {
-      const myBar = document.getElementById("myBar");
-      if (myBar) {
-        myBar.style.width = scrolled + "%";
-      }
+  .meta {
+    color: var(--muted);
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 28px;
+    margin-bottom: 32px;
+  }
+  .prose {
+    font:
+      20px/1.72 Georgia,
+      serif;
+    color: inherit;
+    max-width: none;
+  }
+  .prose :global(h2) {
+    font:
+      600 26px/1.25 "Segoe UI",
+      Arial,
+      sans-serif;
+    letter-spacing: -0.025em;
+    margin-top: 1.8em;
+    text-wrap: balance;
+  }
+  .prose :global(p) {
+    margin: 1.12em 0;
+  }
+  .next {
+    border-top: 1px solid var(--rule);
+    margin-top: 48px;
+    padding-top: 24px;
+    display: grid;
+    gap: 12px;
+  }
+  .next a {
+    font:
+      26px/1.25 Georgia,
+      serif;
+  }
+  @media (max-width: 600px) {
+    .prose {
+      font-size: 18px;
+    }
+    .prose :global(h2) {
+      font-size: 23px;
+    }
+    .meta {
+      font-size: 14px;
     }
   }
-  document.addEventListener("scroll", updateScrollProgress);
-
+</style>
+<script is:inline define:vars={{ copyLabels }}>
   /** Attaches links to headings in the document,
    *  allowing sharing of sections easily */
   function addHeadingLinks() {
-    let headings = Array.from(document.querySelectorAll("h2, h3, h4, h5, h6"));
+    let headings = Array.from(
+      document.querySelectorAll("#article :is(h2,h3,h4,h5,h6)[id]")
+    );
     for (let heading of headings) {
       heading.classList.add("group");
       let link = document.createElement("a");
@@ -208,14 +226,4 @@ const layoutProps = {
     }
   }
   attachCopyButtons();
-
-  /** Scrolls the document to the top when
-   * the "Back to Top" button is clicked. */
-  function backToTop() {
-    document.querySelector("#back-to-top")?.addEventListener("click", () => {
-      document.body.scrollTop = 0; // For Safari
-      document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
-    });
-  }
-  backToTop();
 </script>

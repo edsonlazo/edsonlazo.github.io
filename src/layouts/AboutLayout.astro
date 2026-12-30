@@ -1,40 +1,8 @@
 ---
-import { SITE } from "@config";
-import Footer from "@components/Footer.astro";
-import Layout from "./Layout.astro";
-import { getRelativeLocaleUrl } from "astro:i18n";
-import { toLang } from "@i18n/utils";
-
-export interface Props {
-  frontmatter: {
-    title: string;
-    description?: string;
-  };
+import Profile from "./Profile.astro";
+interface Props {
+  frontmatter: { title: string; description?: string };
 }
-
-const { frontmatter } = Astro.props;
-
-const lang = toLang(Astro.currentLocale);
 ---
 
-<Layout title={`${frontmatter.title} | ${SITE.title}`}>
-  <nav class="home-link">
-    <a href={getRelativeLocaleUrl(lang)}>&larr; {SITE.title}</a>
-  </nav>
-  <main id="main-content">
-    <section id="about" class="prose mb-28 max-w-3xl prose-img:border-0">
-      <h1 class="text-3xl font-semibold">{frontmatter.title}</h1>
-      <slot />
-    </section>
-  </main>
-  <Footer />
-</Layout>
-
-<style>
-  .home-link {
-    @apply mx-auto mt-10 w-full max-w-3xl px-4 text-sm opacity-70 hover:opacity-100;
-  }
-  #about {
-    @apply mt-8;
-  }
-</style>
+<Profile {...Astro.props.frontmatter}><slot /></Profile>

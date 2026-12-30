@@ -1,10 +1,20 @@
 ---
 layout: ../../layouts/AboutLayout.astro
-title: "About"
+title: "About me"
 ---
 
-Hi! I’m Edson Lazo, a passionate software engineer from Bolivia 🇧🇴 who loves solving complex problems and learning something new every day. While my main focus is backend development, I'm always looking for ways to expand my knowledge in other areas of tech.
+Ever since I was a kid, I knew I wanted to study systems engineering. Though to be honest, back then I thought I'd end up selling PC parts at a market or something like that.
 
-When I’m not coding, I like to unwind by playing Valorant or enjoying a good cup of coffee. I also love sharing ideas with fellow tech enthusiasts, exploring new tools, and collaborating on interesting projects.
+I didn't discover programming until I got to university. I struggled with it at first, until one day something clicked. Programming felt like solving a puzzle, and I loved it.
 
-If you have something in mind or just want to chat about tech (or games), feel free to reach out at [edsonlazos@gmail.com](mailto:edsonlazos@gmail.com)!
+More than 10 years later, I work as a Senior Software Engineer at Deel. I specialize in backend engineering and have a particular interest in distributed systems.
+
+## How I work
+
+I still enjoy solving puzzles, though my favorite part these days is sitting down with my teammates to talk through how to solve them.
+
+## Outside work
+
+I enjoy reading, playing video games, and a good cup of coffee.
+
+If you'd like to chat, [drop me a line](mailto:edsonlazos@gmail.com).

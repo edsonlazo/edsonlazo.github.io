@@ -54,7 +54,7 @@ export const ui = {
     "site.desc":
       "Software engineer from Bolivia, writing about software and whatever I'm learning.",
     "nav.home": "Home",
-    "nav.about": "About",
+    "nav.about": "About me",
     "nav.email": "Email",
     "nav.language": "Language",
     "nav.dark": "Dark",
