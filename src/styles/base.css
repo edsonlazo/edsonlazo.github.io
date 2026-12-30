@@ -144,6 +144,6 @@
     @apply hidden;
   }
   .focus-outline {
-    @apply outline-2 outline-offset-1 outline-currentfocus-visible:no-underline focus-visible:outline-dashed;
+    @apply outline-2 outline-offset-1 outline-current focus-visible:no-underline focus-visible:outline-dashed;
   }
 }
